@@ -26,12 +26,6 @@ with sync_playwright() as p:
 
     index_page.goto("https://lms.ouchn.cn/user/courses#/")
 
-    # [DEBUG] 自动输入我的账号密码
-    index_page.locator("#loginName").fill("79295025@qq.com")
-    index_page.locator("#password").fill("he6656852")
-    index_page.locator("#agreeCheckBox").click()
-    index_page.locator("#form_button").click()
-
     input("请在浏览器登录,登录完成后按回车,等待中...")
 
     # 切换成辅导老师
