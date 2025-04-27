@@ -5,11 +5,9 @@ with sync_playwright() as p:
     context = browser.new_context()
 
     index_page = context.new_page()
-    index_page.add_init_script("""
-        Object.defineProperty(navigator, 'webdriver', {
-            get: () => undefined
-        })
-    """)
+    index_page.add_init_script(
+        """Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"""
+    )
 
     index_page.goto("https://lms.ouchn.cn/user/courses#/")
 
@@ -46,19 +44,45 @@ with sync_playwright() as p:
         course_page.add_init_script(
             """Object.defineProperty(navigator,'webdriver',{get: () => undefined})"""
         )
-        course_page.goto(index_url + course_url)
+        course_page.goto(f"{index_url}{course_url}")
 
-        # 展开课程详情
-        i = course_page.locator(".expand-collapse-all-button i")
-        if i.get_attribute("class") == "icon font font-toggle-all-collapsed":
-            course_page.locator(".expand-collapse-all-button").click()
+        # 跳转到考核任务的讨论页面
+        course_page.locator('[data-label="考核任务"] a').click()
+        course_page.goto(f"{course_page.url}/type")
+        course_page.wait_for_timeout(7000)
 
-        # 筛选为讨论
-        dropdown_list = course_page.locator(".dropdown-list.zh-CN")
-        dropdown_list.evaluate('element => element.classList.remove("hide")')
-        course_page.locator('[data-label="学习活动筛选-讨论"]').click()
+        # 获取讨论列表
+        type_list = course_page.locator(".learning-activity.ng-scope").all()
+        for type_item in type_list:
+            span = type_item.locator(
+                ".activity-title>div>span>span[ng-if]"
+            ).get_attribute("class")
 
-        course_page.wait_for_timeout(30000)
+            if (
+                span == "expired item-status ng-scope"
+                or span == "upcoming item-status ng-scope"
+            ):
+                continue
+
+            # 构建回帖页面url
+            type_url = type_item.get_attribute("id")
+            if type_url is None:
+                continue
+            type_url = type_url.split("-")[-1]
+            base_url = course_page.url.split("/ng#")[0]
+            hui_tie_page = context.new_page()
+            hui_tie_page.add_init_script(
+                """Object.defineProperty(navigator,'webdriver',{get: () => undefined})"""
+            )
+
+            # 跳转到回帖页面
+            hui_tie_page.goto(f"{base_url}/learning-activity/full-screen#/{type_url}")
+
+            # [TODO] 在回帖页面执行回帖操作
+            hui_tie_page.wait_for_timeout(10000)
+            hui_tie_page.close()
+
+        course_page.wait_for_timeout(5000)
         course_page.close()
 
     input("完成")
