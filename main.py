@@ -55,8 +55,10 @@ with sync_playwright() as p:
 
         # 获取讨论列表
         type_list = course_page.locator(".learning-activity.ng-scope").all()
-        if type_list is None:
+        while len(type_list) == 0:
             course_page.reload()
+            course_page.wait_for_timeout(7000)  # 等待页面加载
+            type_list = course_page.locator(".learning-activity.ng-scope").all()
 
         # 遍历讨论列表,并执行回帖操作
         for type_item in type_list:
@@ -85,23 +87,39 @@ with sync_playwright() as p:
             # 跳转到讨论详情页面
             type_page.goto(f"{base_url}/learning-activity/full-screen#/{type_url}")
             type_page.wait_for_timeout(10000)
+            while True:
+                try:
+                    # 在讨论详情页面中，筛选出需要回帖的讨论
+                    type_page.wait_for_selector(
+                        "#section-select_ms", state="visible", timeout=20000
+                    )
+                    type_page.locator("#section-select_ms").click()
 
-            # 在讨论详情页面中，筛选出需要回帖的讨论
-            type_page.locator("#section-select_ms").click(timeout=0)
-            type_page.locator("#ui-multiselect-2-section-select-option-0").click(
-                timeout=0
-            )
-            type_page.locator("#section-select_ms").click(timeout=0)
+                    type_page.wait_for_selector(
+                        "#ui-multiselect-2-section-select-option-0",
+                        state="visible",
+                        timeout=20000,
+                    )
+                    type_page.locator(
+                        "#ui-multiselect-2-section-select-option-0"
+                    ).click()
+                    type_page.locator("#section-select_ms").click()
+                    break
+                except Exception as _:
+                    print("等待元素超时，正在刷新页面...")
+                    type_page.reload()
+                    type_page.wait_for_timeout(10000)
+
             type_page.wait_for_timeout(5000)
 
-            # 进入最终回帖页面
             # 如果没有帖子，则跳过
             if type_page.locator(".forum-topic-item.ng-scope").count() == 0:
                 type_page.close()
                 continue
 
+            # 进入最终回帖页面
             with context.expect_page() as huitie_page_info:
-                type_page.locator(".forum-topic-item.ng-scope").nth(0).click()
+                type_page.locator(".forum-topic-item.ng-scope").nth(0).click(timeout=0)
 
             huitie_page = huitie_page_info.value
             huitie_page.add_init_script(
@@ -115,6 +133,10 @@ with sync_playwright() as p:
                 if (
                     teacher_name is not None
                     and huitie_page.get_by_text(teacher_name).count() == 0
+                    and huitie_page.locator(".forum-topic-detail .username")
+                    .first.locator("span")
+                    .count()
+                    != 0
                 ):
                     huitie_page.locator(".ivu-input.ivu-input-default").nth(0).click()
                     huitie_page.locator(".simditor-body.needsclick").nth(0).click()
