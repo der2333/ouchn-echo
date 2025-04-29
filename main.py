@@ -46,12 +46,17 @@ with sync_playwright() as p:
         course_page.add_init_script(
             """Object.defineProperty(navigator,'webdriver',{get: () => undefined})"""
         )
-        course_page.goto(f"{index_url}{course_url}")
+        while True:
+            try:
+                course_page.goto(f"{index_url}{course_url}")
 
-        # 跳转到考核任务的讨论页面
-        course_page.locator('[data-label="考核任务"] a').click()
-        course_page.goto(f"{course_page.url}/type")
-        course_page.wait_for_timeout(7000)
+                # 跳转到考核任务的讨论页面
+                course_page.locator('[data-label="考核任务"] a').click()
+                course_page.goto(f"{course_page.url}/type")
+                course_page.wait_for_timeout(7000)
+                break
+            except Exception as _:
+                print("等待课程页面加载超时，正在刷新页面...")
 
         # 获取讨论列表
         type_reload_i = 0
@@ -99,23 +104,15 @@ with sync_playwright() as p:
                     type_page.wait_for_timeout(10000)
 
                     # 在讨论详情页面中，筛选出需要回帖的讨论
-                    type_page.wait_for_selector(
-                        "#section-select_ms", state="visible", timeout=20000
-                    )
                     type_page.locator("#section-select_ms").click()
-
-                    type_page.wait_for_selector(
-                        "#ui-multiselect-2-section-select-option-0",
-                        state="visible",
-                        timeout=20000,
-                    )
                     type_page.locator(
                         "#ui-multiselect-2-section-select-option-0"
                     ).click()
                     type_page.locator("#section-select_ms").click()
                     break
-                except Exception as e:
-                    print(f"{str(e)}等待元素超时，正在刷新页面...")
+                except Exception as _:
+                    type_page.reload()
+                    print("等待讨论详情页面超时，正在刷新页面...")
 
             type_page.wait_for_timeout(5000)
 
@@ -126,10 +123,10 @@ with sync_playwright() as p:
 
             # 进入最终回帖页面
             try:
-                with context.expect_page(timeout=60000) as huitie_page_info:
+                with context.expect_page() as huitie_page_info:
                     type_page.locator(".forum-topic-item.ng-scope").first.click()
             except Exception as _:
-                print("等待回帖页面打开超时，跳过该讨论...")
+                print("等待回帖页面打开超时，跳过该讨论")
                 type_page.close()
                 continue
 
@@ -141,47 +138,54 @@ with sync_playwright() as p:
 
             # [TODO] 在回帖页面完成回帖
             while True:
-                # 判断当前老师是否有回帖，如果没有，则进行回帖
-                if (
-                    teacher_name is not None
-                    and huitie_page.get_by_text(teacher_name).count() == 0
-                    and huitie_page.locator(".forum-topic-detail .username")
-                    .first.locator("span")
-                    .count()
-                    != 0
-                    and huitie_page.locator(".forum-topic-detail .username")
-                    .first.locator("span")
-                    .get_attribute("class")
-                    != "top"
-                ):
-                    huitie_page.locator(".ivu-input.ivu-input-default").nth(0).click()
-                    huitie_page.locator(".simditor-body.needsclick").nth(0).click()
-                    huitie_page.locator(".simditor-body.needsclick").nth(0).fill(
-                        random.choice(REPLIES)
-                    )
+                try:
+                    # 判断当前老师是否有回帖，如果没有，则进行回帖
+                    if (
+                        teacher_name is not None
+                        and huitie_page.get_by_text(teacher_name).count() == 0
+                        and huitie_page.locator(".forum-topic-detail .username")
+                        .first.locator("span")
+                        .count()
+                        != 0
+                        and huitie_page.locator(".forum-topic-detail .username")
+                        .first.locator("span")
+                        .get_attribute("class")
+                        != "top"
+                    ):
+                        huitie_page.locator(".ivu-input.ivu-input-default").nth(
+                            0
+                        ).click()
+                        huitie_page.locator(".simditor-body.needsclick").nth(0).click()
+                        huitie_page.locator(".simditor-body.needsclick").nth(0).fill(
+                            random.choice(REPLIES)
+                        )
 
-                    # 点击发帖按钮
-                    huitie_page.locator(".w-88.ivu-btn.ivu-btn-primary").nth(0).click()
-                    huitie_page.wait_for_timeout(5000)
+                        # 点击发帖按钮
+                        huitie_page.locator(".w-88.ivu-btn.ivu-btn-primary").nth(
+                            0
+                        ).click()
+                        huitie_page.wait_for_timeout(5000)
 
-                # 如果是最后一页，则跳出循环
-                if (
-                    huitie_page.locator('[ng-click="goToNextTopic()"]').get_attribute(
-                        "class"
-                    )
-                    == "ivu-btn ivu-btn-default ng-hide"
-                ):
-                    break
+                    # 如果是最后一页，则跳出循环
+                    if (
+                        huitie_page.locator(
+                            '[ng-click="goToNextTopic()"]'
+                        ).get_attribute("class")
+                        == "ivu-btn ivu-btn-default ng-hide"
+                    ):
+                        break
 
-                # 不是最后一页，则点击下一页
-                huitie_page.locator('[ng-click="goToNextTopic()"]').click()
-                huitie_page.wait_for_timeout(7000)
+                    # 不是最后一页，则点击下一页
+                    huitie_page.locator('[ng-click="goToNextTopic()"]').click()
+                    huitie_page.wait_for_timeout(7000)
+                except Exception as _:
+                    huitie_page.reload()
+                    print("等待回帖页面加载超时，正在刷新页面...")
 
             # 结束回帖，关闭页面
             huitie_page.close()
             type_page.close()
 
-        course_page.wait_for_timeout(5000)
         course_page.close()
 
     input("完成")
