@@ -111,7 +111,6 @@ with sync_playwright() as p:
                     type_page.locator("#section-select_ms").click()
                     break
                 except Exception as _:
-                    type_page.reload()
                     print("等待讨论详情页面超时，正在刷新页面...")
 
             type_page.wait_for_timeout(5000)
