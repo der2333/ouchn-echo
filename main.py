@@ -15,7 +15,7 @@ with sync_playwright() as p:
 
     index_page.goto("https://lms.ouchn.cn/user/courses#/")
 
-    input("请在浏览器登录,登录完成后按回车,等待中...")
+    input("请在浏览器登录，登录完成后按回车，等待中...")
 
     # 切换成辅导老师
     index_page.locator("#course-role-select_ms").click()
@@ -54,11 +54,17 @@ with sync_playwright() as p:
         course_page.wait_for_timeout(7000)
 
         # 获取讨论列表
+        type_reload_i = 0
         type_list = course_page.locator(".learning-activity.ng-scope").all()
-        while len(type_list) == 0:
+        while len(type_list) == 0 and type_reload_i < 4:
             course_page.reload()
+            type_reload_i += 1
             course_page.wait_for_timeout(7000)  # 等待页面加载
             type_list = course_page.locator(".learning-activity.ng-scope").all()
+        if len(type_list) == 0:
+            print("没有找到讨论列表，跳过该课程")
+            course_page.close()
+            continue
 
         # 遍历讨论列表,并执行回帖操作
         for type_item in type_list:
@@ -85,10 +91,13 @@ with sync_playwright() as p:
             )
 
             # 跳转到讨论详情页面
-            type_page.goto(f"{base_url}/learning-activity/full-screen#/{type_url}")
-            type_page.wait_for_timeout(10000)
             while True:
                 try:
+                    type_page.goto(
+                        f"{base_url}/learning-activity/full-screen#/{type_url}"
+                    )
+                    type_page.wait_for_timeout(10000)
+
                     # 在讨论详情页面中，筛选出需要回帖的讨论
                     type_page.wait_for_selector(
                         "#section-select_ms", state="visible", timeout=20000
@@ -105,10 +114,8 @@ with sync_playwright() as p:
                     ).click()
                     type_page.locator("#section-select_ms").click()
                     break
-                except Exception as _:
-                    print("等待元素超时，正在刷新页面...")
-                    type_page.reload()
-                    type_page.wait_for_timeout(10000)
+                except Exception as e:
+                    print(f"{str(e)}等待元素超时，正在刷新页面...")
 
             type_page.wait_for_timeout(5000)
 
@@ -118,8 +125,13 @@ with sync_playwright() as p:
                 continue
 
             # 进入最终回帖页面
-            with context.expect_page() as huitie_page_info:
-                type_page.locator(".forum-topic-item.ng-scope").nth(0).click(timeout=0)
+            try:
+                with context.expect_page(timeout=60000) as huitie_page_info:
+                    type_page.locator(".forum-topic-item.ng-scope").first.click()
+            except Exception as _:
+                print("等待回帖页面打开超时，跳过该讨论...")
+                type_page.close()
+                continue
 
             huitie_page = huitie_page_info.value
             huitie_page.add_init_script(
@@ -137,6 +149,10 @@ with sync_playwright() as p:
                     .first.locator("span")
                     .count()
                     != 0
+                    and huitie_page.locator(".forum-topic-detail .username")
+                    .first.locator("span")
+                    .get_attribute("class")
+                    != "top"
                 ):
                     huitie_page.locator(".ivu-input.ivu-input-default").nth(0).click()
                     huitie_page.locator(".simditor-body.needsclick").nth(0).click()
@@ -161,9 +177,8 @@ with sync_playwright() as p:
                 huitie_page.locator('[ng-click="goToNextTopic()"]').click()
                 huitie_page.wait_for_timeout(7000)
 
+            # 结束回帖，关闭页面
             huitie_page.close()
-
-            type_page.wait_for_timeout(5000)
             type_page.close()
 
         course_page.wait_for_timeout(5000)
