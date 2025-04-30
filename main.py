@@ -125,7 +125,7 @@ with sync_playwright() as p:
                 with context.expect_page() as huitie_page_info:
                     type_page.locator(".forum-topic-item.ng-scope").first.click()
             except Exception as _:
-                print("等待回帖页面打开超时，跳过该讨论")
+                print("等待回帖页面打开超时，跳过当前讨论")
                 type_page.close()
                 continue
 
@@ -177,9 +177,9 @@ with sync_playwright() as p:
                     # 不是最后一页，则点击下一页
                     huitie_page.locator('[ng-click="goToNextTopic()"]').click()
                     huitie_page.wait_for_timeout(7000)
-                except Exception as _:
-                    huitie_page.reload()
-                    print("等待回帖页面加载超时，正在刷新页面...")
+                except Exception as e:
+                    print(f"{e}回帖页面超时，跳过当前讨论")
+                    break
 
             # 结束回帖，关闭页面
             huitie_page.close()
