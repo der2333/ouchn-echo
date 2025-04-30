@@ -49,6 +49,7 @@ with sync_playwright() as p:
         while True:
             try:
                 course_page.goto(f"{index_url}{course_url}")
+                course_page.reload()
 
                 # 跳转到考核任务的讨论页面
                 course_page.locator('[data-label="考核任务"] a').click()
@@ -101,7 +102,8 @@ with sync_playwright() as p:
                     type_page.goto(
                         f"{base_url}/learning-activity/full-screen#/{type_url}"
                     )
-                    type_page.wait_for_timeout(10000)
+                    type_page.reload()
+                    type_page.wait_for_timeout(7000)
 
                     # 在讨论详情页面中，筛选出需要回帖的讨论
                     type_page.locator("#section-select_ms").click()
@@ -178,7 +180,7 @@ with sync_playwright() as p:
                     huitie_page.locator('[ng-click="goToNextTopic()"]').click()
                     huitie_page.wait_for_timeout(7000)
                 except Exception as e:
-                    print(f"{e}回帖页面超时，跳过当前讨论")
+                    print(f"{str(e)}回帖页面超时，跳过当前讨论")
                     break
 
             # 结束回帖，关闭页面
