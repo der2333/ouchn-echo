@@ -66,11 +66,9 @@ def process_discussion(
     处理单个讨论
     """
     # 过滤不需要回帖的讨论
-    span = type_item.locator(SELECTORS["discussion_status"]).get_attribute("class")
-    if (
-        span == "expired item-status ng-scope"
-        or span == "upcoming item-status ng-scope"
-    ):
+    # span = type_item.locator(SELECTORS["discussion_status"]).get_attribute("class")
+    span = type_item.get_by_text("进行中").all()
+    if len(span) == 0:
         return
 
     # 构建讨论详情页面url
