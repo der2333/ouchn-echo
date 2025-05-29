@@ -37,6 +37,7 @@ SELECTORS = {
     "reply_body": ".simditor-body.needsclick",
     "submit_button": ".w-88.ivu-btn.ivu-btn-primary",
     "next_topic": '[ng-click="goToNextTopic()"]',
+    "teacher_class": ".change-teacher",
 }
 
 # 重试配置

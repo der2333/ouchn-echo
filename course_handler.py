@@ -27,6 +27,16 @@ def process_course(context: BrowserContext, course_url: str, teacher_name: str) 
         ):
             # 跳转到考核任务的讨论页面
             try:
+                # 如果当前不是辅导老师，切换老师身份
+                if (
+                    course_page.locator(SELECTORS["teacher_class"])
+                    .locator("span")
+                    .inner_text()
+                    != "辅导老师"
+                ):
+                    course_page.locator(SELECTORS["teacher_class"]).click()
+                    course_page.locator(".teacher-list").get_by_text("辅导老师").click()
+
                 course_page.locator(SELECTORS["assessment_task"]).click()
                 course_page.goto(f"{course_page.url}/type")
                 wait_for_page_load(course_page)

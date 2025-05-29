@@ -32,9 +32,12 @@ def main():
         wait_for_page_load(index_page, "short")
 
         # 选择100页
-        index_page.locator(SELECTORS["page_size"]).click()
-        index_page.locator(SELECTORS["last_page_option"]).last.click()
-        wait_for_page_load(index_page, "short")
+        try:
+            index_page.locator(SELECTORS["page_size"]).click()
+            index_page.locator(SELECTORS["last_page_option"]).last.click()
+            wait_for_page_load(index_page, "short")
+        except Exception as _:
+            pass
 
         # 获取当前页面的老师名字
         teacher_name = (
