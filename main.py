@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 from config import BASE_URL, SELECTORS
 from browser_utils import init_page, wait_for_page_load
 from course_handler import process_course
+from slider_validation import slider_validation
 
 
 def main():
@@ -25,6 +26,7 @@ def main():
 
         # 等待用户登录
         input("请在浏览器登录，登录完成后按回车，等待中...")
+        slider_validation(index_page)
 
         # 切换成辅导老师
         index_page.locator(SELECTORS["role_select"]).click()
