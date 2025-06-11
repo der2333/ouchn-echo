@@ -25,8 +25,10 @@ def main():
         index_page.goto(f"{BASE_URL}/user/courses#/")
 
         # 等待用户登录
-        input("请在浏览器登录，登录完成后按回车，等待中...")
+        input("请在浏览器登录，输入完成后按回车，等待中...")
+        # 滑块验证
         slider_validation(index_page)
+        input("等待验证")
 
         # 切换成辅导老师
         index_page.locator(SELECTORS["role_select"]).click()

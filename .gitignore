@@ -4,7 +4,11 @@ __pycache__/
 build/
 dist/
 wheels/
+tmp/
 *.egg-info
 
 # Virtual environments
 .venv
+
+# Mac
+.DS_Store
