@@ -2,6 +2,10 @@
 配置文件，包含网站URL和超时时间等配置项
 """
 
+# 用户账号密码
+USERNAME = "79295025@qq.com"  # 替换为你的
+PASSWORD = "he6656852"  # 替换为你的密码
+
 # 网站基础URL
 BASE_URL = "https://lms.ouchn.cn"
 
