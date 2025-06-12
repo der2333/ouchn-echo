@@ -14,8 +14,6 @@ def slider_validation(index_page: Page):
     p = r'background-image: url\("(.*?)"\);'
     bg_url: str = re.findall(p, bg_style, re.S)[0]
     slide_url: str = re.findall(p, slide_style, re.S)[0]
-    print(bg_url)
-    print(slide_url)
 
     # 下载滑块图片、背景图片
     request.urlretrieve(bg_url, "tmp/bg.png")
@@ -28,7 +26,7 @@ def slider_validation(index_page: Page):
     with open("tmp/slide.png", "rb") as f:
         slide_img = f.read()
     res = det.slide_match(slide_img, bg_img, simple_target=True)
-    print(res["target"][0])
+    # print(res["target"][0])
 
     # 获取滑块位置，并计算拖动的起始和结束位置
     slider_box = index_page.locator("body .geetest_btn").bounding_box()
