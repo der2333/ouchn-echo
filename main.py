@@ -4,7 +4,7 @@
 
 from playwright.sync_api import sync_playwright
 
-from config import BASE_URL, PASSWORD, SELECTORS, USERNAME
+from config import BASE_URL, SELECTORS
 from browser_utils import init_page, wait_for_page_load
 from course_handler import process_course
 from slider_validation import slider_validation
@@ -26,9 +26,9 @@ def main():
         index_page.wait_for_load_state("networkidle")
 
         # 填写用户信息用户
-        index_page.locator("#loginName").fill(USERNAME)
-        index_page.locator("#password").fill(PASSWORD)
+        input("等待输入用户名、密码")
         index_page.locator("#agreeCheckBox").click()
+
         # 滑块验证
         slider_validation(index_page)
         index_page.wait_for_load_state("networkidle")
