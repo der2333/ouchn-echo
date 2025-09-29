@@ -27,7 +27,7 @@ def process_course(context: BrowserContext, course_url: str, teacher_name: str) 
         ):
             # 跳转到考核任务的讨论页面
             try:
-                # 如果当前不是辅导老师，切换老师身份
+                # 如果当前不是辅导老师，切换老师身k
                 if (
                     course_page.locator(SELECTORS["teacher_class"])
                     .locator("span")
@@ -177,6 +177,6 @@ def process_reply_page(reply_page: Page, teacher_name: str) -> None:
             # 不是最后一页，则点击下一页
             reply_page.locator(SELECTORS["next_topic"]).click()
             wait_for_page_load(reply_page)
-        except Exception as e:
-            print(f"{str(e)}回帖页面超时，跳过当前讨论")
+        except Exception:
+            print("回帖页面超时，跳过当前讨论")
             break
