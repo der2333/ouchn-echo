@@ -15,7 +15,13 @@ def main():
     """
     with sync_playwright() as p:
         # 初始化浏览器
-        browser = p.chromium.launch(headless=False)
+        browser = p.chromium.launch(
+            headless=False,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.212 Safari/537.36",
+            ],
+        )
         context = browser.new_context()
 
         # 初始化首页
@@ -27,8 +33,6 @@ def main():
         # 填写用户信息用户
         input("等待输入用户名、密码")
 
-        # 滑块验证
-        # slider_validation(index_page)
         index_page.wait_for_load_state("networkidle")
 
         # 切换成辅导老师
