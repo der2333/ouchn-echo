@@ -70,7 +70,7 @@ def main():
             process_course(context, course_url, teacher_name)
 
         # 完成提示
-        print("完成")
+        input("完成")
 
 
 if __name__ == "__main__":
