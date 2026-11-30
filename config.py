@@ -1,29 +1,44 @@
-"""
-配置文件，包含网站URL和超时时间等配置项
-"""
+"""配置文件，包含网站 URL、超时时间、浏览器选项和页面定位器。"""
 
-# 用户账号密码
-USERNAME = "79295025@qq.com"  # 替换为你的
-PASSWORD = "he6656852"  # 替换为你的密码
+from typing import TypedDict
 
-# 网站基础URL
+
+class BrowserConfig(TypedDict):
+    """浏览器启动配置类型定义。"""
+
+    headless: bool
+    channels: tuple[tuple[str, str], ...]
+    launch_args: list[str]
+    anti_webdriver_script: str
+
+
+# 网站基础 URL
 BASE_URL = "https://lms.ouchn.cn"
 
 # 页面超时和等待时间（毫秒）
-TIMEOUT = {
+TIMEOUT: dict[str, int] = {
     "short": 5000,
     "medium": 7000,
     "long": 10000,
 }
 
-# 浏览器配置
-BROWSER_CONFIG = {
+# 浏览器配置（通过 Playwright 原生 channel 启动本地浏览器，优先 Chrome，其次 Edge）
+BROWSER_CONFIG: BrowserConfig = {
     "headless": False,
-    "anti_webdriver_script": """Object.defineProperty(navigator, 'webdriver', {get: () => undefined})""",
+    "channels": (
+        ("Google Chrome", "chrome"),
+        ("Microsoft Edge", "msedge"),
+    ),
+    "launch_args": [
+        "--disable-blink-features=AutomationControlled",
+    ],
+    "anti_webdriver_script": (
+        "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+    ),
 }
 
 # 页面定位器
-SELECTORS = {
+SELECTORS: dict[str, str] = {
     "teacher_role": "#ui-multiselect-3-course-role-select-option-2",
     "role_select": "#course-role-select_ms",
     "page_size": ".select2-choice",
@@ -42,6 +57,7 @@ SELECTORS = {
     "submit_button": ".w-88.ivu-btn.ivu-btn-primary",
     "next_topic": '[ng-click="goToNextTopic()"]',
     "teacher_class": ".change-teacher",
+    "teacher_list": ".teacher-list",
 }
 
 # 重试配置

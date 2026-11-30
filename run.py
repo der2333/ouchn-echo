@@ -1,23 +1,26 @@
-"""
-国开自动回帖工具启动脚本
-"""
+"""ouchn-echo（国开回声）启动脚本。"""
 
-import os
-import sys
-import subprocess
+from playwright.sync_api import Error as PlaywrightError
 
-if __name__ == "__main__":
-    # 确保在正确的工作目录
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    os.chdir(script_dir)
+from browser_utils import BrowserNotFoundError
+from main import main
 
-    # 运行主应用
+
+def run() -> None:
+    """运行主程序并处理常见异常。"""
     try:
-        print("正在启动自动回帖工具...")
-        subprocess.run([sys.executable, "main.py"], check=True)
+        print("正在启动 ouchn-echo（国开回声）...")
+        main()
     except KeyboardInterrupt:
         print("\n程序被用户中断")
-    except Exception as e:
-        print(f"程序运行出错: {str(e)}")
+    except BrowserNotFoundError as e:
+        print(f"启动失败: {e}")
+    except PlaywrightError as e:
+        summary = str(e).splitlines()[0] if str(e) else "未知错误"
+        print(f"浏览器执行出错: {summary}")
     finally:
-        input("按任意键退出...")
+        input("按回车键退出...")
+
+
+if __name__ == "__main__":
+    run()

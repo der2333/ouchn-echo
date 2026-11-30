@@ -1,12 +1,12 @@
 [project]
-name = "ouchn-auto"
+name = "ouchn-echo"
 version = "0.1.0"
-description = "Add your description here"
+description = "国开回声（OUCHN Echo）—— 基于 Playwright 的国家开放大学辅导老师论坛自动回帖工具"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
-    "playwright>=1.56.0",
-    "pyinstaller>=6.16.0",
+    "playwright>=1.65.2",
+    "pyinstaller>=6.22.3",
 ]
 
 [[tool.uv.index]]
