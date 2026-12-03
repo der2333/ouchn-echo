@@ -1,6 +1,6 @@
 """课程处理模块，包含课程、讨论和回帖的处理函数。"""
 
-import random
+import secrets
 
 from playwright.sync_api import (
     BrowserContext,
@@ -13,7 +13,6 @@ from playwright.sync_api import (
 
 from browser_utils import (
     close_page_safely,
-    init_page,
     safe_navigate,
     wait_for_page_load,
 )
@@ -43,9 +42,10 @@ def _open_course_discussions(course_page: Page, course_url: str) -> bool:
             course_page.locator(SELECTORS["assessment_task"]).click()
             course_page.goto(f"{course_page.url}/type")
             wait_for_page_load(course_page)
-            return True
         except PlaywrightError:
             print(f"进入课程考核任务超时，重试 ({attempt}/{MAX_RETRY})...")
+        else:
+            return True
 
     return False
 
@@ -56,8 +56,6 @@ def process_course(context: BrowserContext, course_url: str, teacher_name: str) 
     replied_count = 0
 
     try:
-        init_page(course_page)
-
         if not _open_course_discussions(course_page, course_url):
             print(f"课程加载多次失败，跳过该课程: {course_url}")
             return 0
@@ -98,9 +96,10 @@ def _open_discussion_detail(type_page: Page, detail_url: str) -> bool:
             section_select.click()
             type_page.locator(SELECTORS["section_option"]).click()
             section_select.click()
-            return True
         except PlaywrightError:
             print(f"讨论详情页加载超时，重试 ({attempt}/{MAX_RETRY})...")
+        else:
+            return True
     return False
 
 
@@ -123,8 +122,6 @@ def process_discussion(
     type_page = context.new_page()
     reply_page: Page | None = None
     try:
-        init_page(type_page)
-
         if not _open_discussion_detail(type_page, detail_url):
             print("讨论详情页多次加载失败，跳过当前讨论")
             return 0
@@ -145,7 +142,6 @@ def process_discussion(
             return 0
 
         reply_page = reply_page_info.value
-        init_page(reply_page)
         wait_for_page_load(reply_page, "long")
 
         return process_reply_page(reply_page, teacher_name)
@@ -179,7 +175,7 @@ def process_reply_page(reply_page: Page, teacher_name: str) -> int:
                 reply_page.locator(SELECTORS["reply_input"]).first.click()
                 reply_body = reply_page.locator(SELECTORS["reply_body"]).first
                 reply_body.click()
-                reply_body.fill(random.choice(REPLIES))
+                reply_body.fill(secrets.choice(REPLIES))
 
                 reply_page.locator(SELECTORS["submit_button"]).first.click()
                 replied_count += 1

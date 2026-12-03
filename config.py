@@ -1,12 +1,21 @@
 """配置文件，包含网站 URL、超时时间、浏览器选项和页面定位器。"""
 
+from pathlib import Path
 from typing import TypedDict
+
+
+class ViewportSize(TypedDict):
+    """浏览器视口尺寸类型定义。"""
+
+    width: int
+    height: int
 
 
 class BrowserConfig(TypedDict):
     """浏览器启动配置类型定义。"""
 
     headless: bool
+    viewport: ViewportSize
     channels: tuple[tuple[str, str], ...]
     launch_args: list[str]
     anti_webdriver_script: str
@@ -14,6 +23,10 @@ class BrowserConfig(TypedDict):
 
 # 网站基础 URL
 BASE_URL = "https://lms.ouchn.cn"
+COURSES_URL = f"{BASE_URL}/user/courses#/"
+
+# 本地持久化登录状态路径
+AUTH_STATE_PATH = Path.home() / ".ouchn-echo" / "auth_state.json"
 
 # 页面超时和等待时间（毫秒）
 TIMEOUT: dict[str, int] = {
@@ -24,7 +37,11 @@ TIMEOUT: dict[str, int] = {
 
 # 浏览器配置（通过 Playwright 原生 channel 启动本地浏览器，优先 Chrome，其次 Edge）
 BROWSER_CONFIG: BrowserConfig = {
-    "headless": False,
+    "headless": True,
+    "viewport": {
+        "width": 1440,
+        "height": 900,
+    },
     "channels": (
         ("Google Chrome", "chrome"),
         ("Microsoft Edge", "msedge"),

@@ -15,6 +15,8 @@ def run() -> None:
         print("\n程序被用户中断")
     except BrowserNotFoundError as e:
         print(f"启动失败: {e}")
+    except RuntimeError as e:
+        print(f"运行失败: {e}")
     except PlaywrightError as e:
         summary = str(e).splitlines()[0] if str(e) else "未知错误"
         print(f"浏览器执行出错: {summary}")

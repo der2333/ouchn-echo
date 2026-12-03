@@ -15,3 +15,6 @@ tmp/
 
 *.spec
 !ouchn-echo.spec
+
+# Local auth state
+auth_state.json

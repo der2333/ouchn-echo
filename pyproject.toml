@@ -12,3 +12,22 @@ dependencies = [
 [[tool.uv.index]]
 url = "https://pypi.tuna.tsinghua.edu.cn/simple"
 default = true
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # 与 ruff format 冲突
+    "CPY001", # 无需文件头版权声明
+    "D203",   # 与 D211 冲突
+    "D213",   # 与 D212 冲突
+    "D400",   # 中文文档字符串以全角句号结尾
+    "D415",   # 中文文档字符串以全角句号结尾
+    "RUF001", # 中文字符串包含全角标点
+    "RUF002", # 中文文档字符串包含全角标点
+    "RUF003", # 中文注释包含全角标点
+    "T201",   # 命令行工具使用 print 输出交互信息
+]
